@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Siêu Cúp Quá Khứ Đơn - Tiếng Anh Lớp 4</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght=500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Quicksand', sans-serif; background: linear-gradient(135deg, #e0f2fe 0%, #ccfbf1 100%); }
+        .slide-in { animation: slideIn 0.3s ease-out; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 pb-12">
+
+    <!-- Header -->
+    <header class="text-center my-3 max-w-xl bg-white/80 p-3 rounded-2xl shadow-sm border-2 border-sky-300 w-full">
+        <h1 class="text-2xl font-bold text-sky-600 mb-0.5">🏆 Siêu Cúp Quá Khứ Đơn</h1>
+        <p class="text-gray-600 text-xs font-semibold">
+            5 Chặng (50 từ) • Trắc nghiệm/Viết (20s) • Sắp xếp câu (30s) • Phục thù câu sai cuối game!
+        </p>
+    </header>
+
+    <!-- Khung chính Game -->
+    <main class="w-full max-w-xl bg-white rounded-3xl shadow-xl p-5 border-4 border-sky-400 relative">
+        
+        <!-- Màn hình Bắt đầu -->
+        <div id="start-screen" class="text-center py-4 space-y-4">
+            <div class="text-5xl animate-bounce">👑</div>
+            <h2 class="text-lg font-bold text-gray-700">Đấu Trường Past Simple Của Cô</h2>
+            <div class="bg-amber-50 p-3 rounded-xl text-left text-xs border border-amber-200 text-amber-900 space-y-1.5">
+                <p>🚀 <strong>Hướng dẫn từ Cô:</strong></p>
+                <p>• <strong>+ Khẳng định:</strong> S + V2 (Ví dụ: <em>I went...</em>)</p>
+                <p>• <strong>- Phủ định:</strong> S + did not + V1 (Ví dụ: <em>I did not go...</em>)</p>
+                <p>• <strong>? Nghi vấn:</strong> Did + S + V1? Hoặc Wh-word + did + S + V1?</p>
+                <p>• 🧩 Câu sắp xếp có <strong>30 giây</strong>. Các câu còn lại có <strong>20 giây</strong>.</p>
+            </div>
+            <button onclick="startGame()" class="w-full py-3 bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-bold rounded-2xl shadow-md text-base hover:scale-[1.01] transition-all">
+                Bước Vào Chặng 1 Ngay!
+            </button>
+        </div>
+
+        <!-- Màn hình Chơi Game -->
+        <div id="game-screen" class="hidden slide-in">
+            <!-- Thanh thông tin -->
+            <div class="flex justify-between items-center mb-1 text-xs font-bold text-sky-700">
+                <span id="stage-text" class="bg-sky-100 px-2 py-0.5 rounded-md">Chặng: 1/5</span>
+                <span id="question-number">Câu: 1/10</span>
+                <span id="score-text">⭐ Điểm: 0</span>
+            </div>
+            
+            <div class="flex justify-between items-center mb-2 text-xs font-bold">
+                <span id="timer-text" class="text-emerald-600"><i class="fas fa-hourglass-half"></i> 20s</span>
+                <span id="mode-text" class="text-purple-600 hidden">🔄 VÒNG PHỤC THÙ</span>
+            </div>
+            
+            <!-- Thanh Thời gian Đếm ngược -->
+            <div class="w-full bg-gray-100 rounded-full h-2 mb-4 overflow-hidden border border-gray-200">
+                <div id="timer-bar" class="bg-emerald-500 h-2 rounded-full transition-all duration-1000" style="width: 100%"></div>
+            </div>
+
+            <!-- Loại Thử Thách -->
+            <div id="task-badge" class="inline-block px-2.5 py-0.5 bg-yellow-400 text-yellow-950 font-bold rounded-full text-[11px] mb-2 shadow-sm"></div>
+
+            <!-- Câu hỏi chính -->
+            <h3 id="question-hint" class="text-xs font-semibold text-gray-500 italic mb-1"></h3>
+            <h2 id="question-title" class="text-sm md:text-base font-bold text-gray-800 mb-4 min-h-[40px]"></h2>
+
+            <!-- Khu vực chứa bài tập -->
+            <div id="quiz-area" class="space-y-2.5 min-h-[150px]"></div>
+
+            <!-- Phản hồi Đúng/Sai -->
+            <div id="feedback" class="hidden mt-3 p-2.5 rounded-xl text-center font-bold text-xs"></div>
+
+            <!-- Nút tiếp tục -->
+            <button id="next-btn" onclick="nextQuestion()" class="hidden w-full mt-4 py-2.5 bg-sky-500 text-white font-bold rounded-xl hover:bg-sky-600 shadow-md text-sm transition-all">
+                Tiếp theo ➡️
+            </button>
+        </div>
+
+        <!-- Màn hình Kết thúc Chặng -->
+        <div id="stage-clear-screen" class="hidden text-center py-6 space-y-4">
+            <div class="text-5xl">🎉</div>
+            <h2 id="stage-clear-title" class="text-xl font-bold text-emerald-600">Qua Chặng Xuất Sắc!</h2>
+            <p id="stage-clear-desc" class="text-gray-600 text-xs px-4"></p>
+            <button id="stage-clear-btn" onclick="startNextStage()" class="w-full py-3 bg-sky-500 text-white font-bold rounded-2xl shadow-md hover:bg-sky-600 text-sm transition-all">
+                Tiến Vào Chặng Tiếp Theo 🚀
+            </button>
+        </div>
+
+        <!-- Màn hình Kết thúc Toàn Bộ Game -->
+        <div id="result-screen" class="hidden text-center py-6 space-y-4">
+            <div class="text-5xl">🏆</div>
+            <h2 class="text-2xl font-bold text-emerald-600">Hoàn Thành Đấu Trường!</h2>
+            <div class="bg-gray-50 p-4 rounded-xl space-y-2 border border-gray-200">
+                <p id="final-score" class="text-lg font-bold text-sky-600"></p>
+                <p id="wrong-count-text" class="text-xs font-semibold text-gray-600"></p>
+            </div>
+            <p class="text-gray-500 text-xs px-2">Các con đã thuộc toàn bộ 50 động từ bất quy tắc và cấu trúc câu rồi! Học trò của Cô giỏi quá! ❤️</p>
+            <button onclick="startGame()" class="w-full py-3 bg-emerald-500 text-white font-bold rounded-2xl shadow-md hover:bg-emerald-600 text-sm transition-all">
+                🔄 Chơi Lại Từ Đầu
+            </button>
+        </div>
+
+    </main>
+
+    <script>
+        // Kho dữ liệu 50 từ đã tinh chỉnh: Câu đơn nghĩa, cấu trúc Wh-question rõ ràng, loại bỏ từ gây nhiễu hoán đổi vị trí
+        const verbsDatabase = [
+            // CHẶNG 1 (1-10)
+            {v1: "go", v2: "went", mean: "đi", aff: "I went to school yesterday.", neg: "I did not go to school.", que: "where did you go yesterday", stage: 1},
+            {v1: "eat", v2: "ate", mean: "ăn", aff: "She ate a big apple.", neg: "She did not eat apples.", que: "what did she eat this morning", stage: 1},
+            {v1: "drink", v2: "drank", mean: "uống", aff: "He drank hot milk.", neg: "He did not drink milk.", que: "what did he drink last night", stage: 1},
+            {v1: "buy", v2: "bought", mean: "mua", aff: "Mom bought a new toy.", neg: "Mom did not buy toys.", que: "what did mom buy for you", stage: 1},
+            {v1: "see", v2: "saw", mean: "nhìn, thấy", aff: "We saw a cute puppy.", neg: "We did not see birds.", que: "where did you see the puppy", stage: 1},
+            {v1: "come", v2: "đến", v2: "came", mean: "đến", aff: "They came to class early.", neg: "They did not come early.", que: "when did they come to class", stage: 1},
+            {v1: "have", v2: "had", mean: "có, ăn", aff: "I had a big breakfast.", neg: "I did not have fish.", que: "what did you have for lunch", stage: 1},
+            {v1: "make", v2: "made", mean: "làm, chế tạo", aff: "Dad made a small table.", neg: "Dad did not make chairs.", que: "what did dad make yesterday", stage: 1},
+            {v1: "take", v2: "took", mean: "cầm, lấy, chụp ảnh", aff: "He took a beautiful photo.", neg: "He did not take photos.", que: "when did he take this photo", stage: 1},
+            {v1: "write", v2: "wrote", mean: "viết", aff: "Tom wrote a long letter.", neg: "Tom did not write poems.", que: "what did tom write yesterday", stage: 1},
+            
+            // CHẶNG 2 (11-20)
+            {v1: "begin", v2: "began", mean: "bắt đầu", aff: "The game began at nine.", neg: "The game did not begin.", que: "when did the game begin", stage: 2},
+            {v1: "draw", v2: "drew", mean: "vẽ", aff: "Anna drew a blue butterfly.", neg: "Anna did not draw birds.", que: "what did anna draw yesterday", stage: 2},
+            {v1: "fall", v2: "fell", mean: "rơi, ngã", aff: "The tree leaf fell down.", neg: "The leaf did not fall.", que: "why did the leaf fall down", stage: 2},
+            {v1: "feel", v2: "felt", mean: "cảm thấy", aff: "I felt very happy yesterday.", neg: "I did not feel sad.", que: "how did you feel yesterday", stage: 2},
+            {v1: "find", v2: "found", mean: "tìm thấy", aff: "We found a gold coin.", neg: "We did not find keys.", que: "where did you find the coin", stage: 2},
+            {v1: "fly", v2: "flew", mean: "bay", aff: "The bird flew away quickly.", neg: "The bird did not fly.", que: "where did the bird fly to", stage: 2},
+            {v1: "forget", v2: "forgot", mean: "quên", aff: "I forgot my black pen.", neg: "I did not forget books.", que: "what did you forget at home", stage: 2},
+            {v1: "get", v2: "got", mean: "nhận được", aff: "She got a ten mark.", neg: "She did not get gifts.", que: "what mark did she get today", stage: 2},
+            {v1: "give", v2: "gave", mean: "cho, tặng", aff: "Dad gave me sweet candy.", neg: "Dad did not give balls.", que: "what did dad give to you", stage: 2},
+            {v1: "hear", v2: "heard", mean: "nghe thấy", aff: "I heard a strange noise.", neg: "I did not hear music.", que: "what noise did you hear tonight", stage: 2},
+
+            // CHẶNG 3 (21-30)
+            {v1: "swim", v2: "swam", mean: "bơi", aff: "We swam in the pool.", neg: "We did not swim today.", que: "where did you swim yesterday", stage: 3},
+            {v1: "ride", v2: "rode", mean: "đi xe đạp/ngựa", aff: "Ben rode his new bicycle.", neg: "Ben did not ride horses.", que: "what did ben ride this morning", stage: 3},
+            {v1: "meet", v2: "met", mean: "gặp gỡ", aff: "I met my old teacher.", neg: "I did not meet friends.", que: "who did you meet at school", stage: 3},
+            {v1: "speak", v2: "spoke", mean: "nói", aff: "She spoke English very well.", neg: "She did not speak French.", que: "what language did she speak today", stage: 3},
+            {v1: "sleep", v2: "slept", mean: "ngủ", aff: "The baby slept all night.", neg: "The baby did not sleep.", que: "where did the baby sleep tonight", stage: 3},
+            {v1: "tell", v2: "told", mean: "kể, bảo", aff: "Grandma told a funny story.", neg: "Grandma did not tell jokes.", que: "what story did grandma tell you", stage: 3},
+            {v1: "teach", v2: "taught", mean: "dạy học", aff: "He taught us English grammar.", neg: "He did not teach music.", que: "what did he teach you yesterday", stage: 3},
+            {v1: "say", v2: "said", mean: "nói", aff: "Lucy said thank you aloud.", neg: "Lucy did not say anything.", que: "what did lucy say to you", stage: 3},
+            {v1: "read", v2: "read", mean: "đọc", aff: "My brother read comic books.", neg: "My brother did not read.", que: "what book did your brother read", stage: 3},
+            {v1: "sell", v2: "sold", mean: "bán", aff: "They sold cold lemonade yesterday.", neg: "They did not sell milk.", que: "what did they sell in summer", stage: 3},
+
+            // CHẶNG 4 (31-40)
+            {v1: "send", v2: "sent", mean: "gửi", aff: "I sent a nice postcard.", neg: "I did not send letters.", que: "what did you send to her", stage: 4},
+            {v1: "stand", v2: "stood", mean: "đứng", aff: "The boy stood under trees.", neg: "The boy did not stand.", que: "where did the boy stand today", stage: 4},
+            {v1: "spend", v2: "spent", mean: "dành thời gian/tiền", aff: "We spent money on toys.", neg: "We did not spend cash.", que: "what did you spend money on", stage: 4},
+            {v1: "run", v2: "ran", mean: "chạy", aff: "The dog ran into houses.", neg: "The dog did not run.", que: "where did the dog run to", stage: 4},
+            {v1: "sing", v2: "sang", mean: "hát", aff: "Class four sang songs together.", neg: "They did not sing hymns.", que: "what song did class four sing", stage: 4},
+            {v1: "sit", v2: "sat", mean: "ngồi", aff: "The cat sat on rugs.", neg: "The cat did not sit.", que: "where did the cat sit yesterday", stage: 4},
+            {v1: "wear", v2: "wore", mean: "mặc, đeo", aff: "He wore a red uniform.", neg: "He did not wear hats.", que: "what shirt did he wear today", stage: 4},
+            {v1: "win", v2: "won", mean: "chiến thắng", aff: "Our team won gold cups.", neg: "Our team did not win.", que: "what cup did your team win", stage: 4},
+            {v1: "break", v2: "broke", mean: "làm vỡ, gãy", aff: "The kid broke a glass.", neg: "The kid did not break.", que: "what did the naughty kid break", stage: 4},
+            {v1: "choose", v2: "chose", mean: "chọn", aff: "Lily chose a pink dress.", neg: "Lily did not choose shoes.", que: "what dress did lily choose today", stage: 4},
+
+            // CHẶNG 5 (41-50)
+            {v1: "drive", v2: "drove", mean: "lái xe", aff: "He drove his blue car.", neg: "He did not drive trucks.", que: "where did he drive his car", stage: 5},
+            {v1: "grow", v2: "grew", mean: "lớn lên, trồng", aff: "The flower grew very fast.", neg: "The flower did not grow.", que: "why did the flower grow fast", stage: 5},
+            {v1: "know", v2: "knew", mean: "biết", aff: "I knew all exam answers.", neg: "I did not know him.", que: "how did you know the answer", stage: 5},
+            {v1: "leave", v2: "left", mean: "rời đi", aff: "The train left the station.", neg: "The train did not leave.", que: "when did the train leave today", stage: 5},
+            {v1: "lose", v2: "lost", mean: "mất, đánh mất", aff: "I lost my blue pen.", neg: "I did not lose books.", que: "what item did you lose today", stage: 5},
+            {v1: "ring", v2: "rang", mean: "rung chuông", aff: "The school bell rang loud.", neg: "The bell did not ring.", que: "when did the school bell ring", stage: 5},
+            {v1: "throw", v2: "threw", mean: "ném", aff: "He threw the small ball.", neg: "He did not throw stones.", que: "what object did he throw away", stage: 5},
+            {v1: "understand", v2: "understood", mean: "hiểu", aff: "We understood the whole lesson.", neg: "We did not understand rules.", que: "did you understand the English lesson", stage: 5},
+            {v1: "do", v2: "did", mean: "làm", aff: "I did my English homework.", neg: "I did not do exercises.", que: "what did you do last night", stage: 5},
+            {v1: "build", v2: "built", mean: "xây dựng", aff: "They built a tall house.", neg: "They did not build bridges.", que: "what building did they build here", stage: 5}
+        ];
+
+        let currentStage = 1;
+        let currentQuestionIdx = 0;
+        let score = 0;
+        let initialWrongCount = 0;
+        
+        let questionsList = [];
+        let wrongQuestions = [];
+        let isReviewMode = false;
+        
+        let hasAnswered = false;
+        let timerInterval;
+        let timeLeft = 20;
+        let currentQuestionMaxTime = 20; // Thời gian tối đa linh hoạt (20s hoặc 30s)
+
+        function shuffle(array) { return array.sort(() => Math.random() - 0.5); }
+
+        function buildQuestionsFromVerbs(verbsArray, stageNum) {
+            let list = [];
+            let shuffled = shuffle([...verbsArray]);
+            
+            shuffled.forEach((verb, index) => {
+                let type = index % 4; // 4 dạng bài tập sinh động
+                
+                if (type === 0) {
+                    list.push({
+                        verbData: verb,
+                        type: "quiz",
+                        badge: "🎲 TRẮC NGHIỆM V2",
+                        hint: `Tìm từ V2 của: "${verb.v1}" (${verb.mean})`,
+                        title: `Dạng quá khứ của từ "${verb.v1}" viết là gì?`,
+                        options: shuffle([verb.v2, verb.v1 + "ed", verb.v1 + "s", verb.v1 + "ing"]),
+                        answer: verb.v2
+                    });
+                } else if (type === 1) {
+                    list.push({
+                        verbData: verb,
+                        type: "fill",
+                        badge: "✏️ ĐIỀN CHỖ TRỐNG (+)",
+                        hint: `Điền dạng đúng của từ "${verb.v1}" vào câu:`,
+                        title: verb.aff.replace(verb.v2, "_______"),
+                        answer: verb.v2
+                    });
+                } else if (type === 2) {
+                    let isNeg = Math.random() > 0.5;
+                    let targetSentence = isNeg ? verb.neg : verb.que;
+                    let words = targetSentence.split(" ");
+                    list.push({
+                        verbData: verb,
+                        type: "arrange",
+                        badge: isNeg ? "🧩 SẮP XẾP CÂU PHỦ ĐỊNH (-)" : "🧩 SẮP XẾP CÂU HỎI WH-QUESTION (?)",
+                        hint: isNeg ? "Xếp thành câu Phủ định hoàn chỉnh:" : "Xếp câu Hỏi Wh-Question (Không viết hoa chữ đầu):",
+                        title: `Từ gợi ý đảo lộn ở dưới:`,
+                        words: shuffle([...words]),
+                        answer: targetSentence.trim().toLowerCase()
+                    });
+                } else {
+                    list.push({
+                        verbData: verb,
+                        type: "write",
+                        badge: "⌨️ HIỆP SĨ TẬP VIẾT",
+                        hint: `Nhìn từ gốc "${verb.v1}" (${verb.mean}) và gõ lại dạng quá khứ (V2):`,
+                        title: `Gõ chính xác dạng quá khứ (V2) của "${verb.v1}":`,
+                        answer: verb.v2
+                    });
+                }
+            });
+            return list;
+        }
+
+        function startGame() {
+            score = 0;
+            currentStage = 1;
+            currentQuestionIdx = 0;
+            wrongQuestions = [];
+            initialWrongCount = 0;
+            isReviewMode = false;
+            
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('stage-clear-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('mode-text').classList.add('hidden');
+            
+            loadStage(currentStage);
+        }
+
+        function loadStage(stageNum) {
+            let stageVerbs = verbsDatabase.filter(v => v.stage === stageNum);
+            questionsList = buildQuestionsFromVerbs(stageVerbs, stageNum);
+            currentQuestionIdx = 0;
+            showQuestion();
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeLeft = currentQuestionMaxTime;
+            const timerBar = document.getElementById('timer-bar');
+            const timerText = document.getElementById('timer-text');
+            
+            timerBar.style.width = "100%";
+            timerBar.className = "bg-emerald-500 h-2 rounded-full transition-all duration-1000";
+            timerText.innerHTML = `<i class="fas fa-hourglass-half animate-spin"></i> ${timeLeft}s`;
+            timerText.className = "text-emerald-600 font-bold";
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerText.innerHTML = `<i class="fas fa-hourglass-half"></i> ${timeLeft}s`;
+                timerBar.style.width = `${(timeLeft / currentQuestionMaxTime) * 100}%`;
+
+                if (timeLeft <= 5) {
+                    timerBar.classList.replace('bg-emerald-500', 'bg-red-500');
+                    timerText.className = "text-red-600 font-black animate-pulse";
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    if (!hasAnswered) triggerFeedback(false, questionsList[currentQuestionIdx].answer, true);
+                }
+            }, 1000);
+        }
+
+        function showQuestion() {
+            hasAnswered = false;
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+            
+            let q = questionsList[currentQuestionIdx];
+            
+            // Cài đặt thời gian: Dạng Sắp xếp (arrange) được ưu tiên 30s, các dạng khác 20s
+            if (q.type === "arrange") {
+                currentQuestionMaxTime = 30;
+            } else {
+                currentQuestionMaxTime = 20;
+            }
+
+            document.getElementById('stage-text').innerText = isReviewMode ? `Vòng: Phục Thù` : `Chặng: ${currentStage}/5`;
+            document.getElementById('question-number').innerText = `Câu: ${currentQuestionIdx + 1}/${questionsList.length}`;
+            document.getElementById('score-text').innerText = `⭐ Điểm: ${score}`;
+
+            document.getElementById('task-badge').innerText = q.badge;
+            document.getElementById('question-hint').innerText = q.hint;
+            
+            let titleEl = document.getElementById('question-title');
+            let areaEl = document.getElementById('quiz-area');
+            areaEl.innerHTML = "";
+
+            if (q.type === "quiz") {
+                titleEl.innerText = q.title;
+                q.options.forEach(opt => {
+                    areaEl.innerHTML += `<button onclick="checkQuizAnswer('${opt}', this)" class="w-full text-left p-3 border-2 border-gray-200 rounded-xl font-bold text-gray-700 hover:bg-sky-50 hover:border-sky-300 transition-all text-xs md:text-sm shadow-sm">${opt}</button>`;
+                });
+            } else if (q.type === "fill") {
+                titleEl.innerText = q.title;
+                areaEl.innerHTML = `
+                    <input type="text" id="blank-input" placeholder="Gõ câu trả lời vào đây..." class="w-full p-3 border-2 border-gray-300 rounded-xl text-xs md:text-sm font-bold focus:border-sky-500 outline-none mb-1" onkeyup="if(event.key==='Enter') checkFillOrWriteAnswer('blank-input')">
+                    <button onclick="checkFillOrWriteAnswer('blank-input')" class="w-full py-2 bg-emerald-400 text-white font-bold rounded-xl text-xs hover:bg-emerald-500 shadow-sm">Nộp bài</button>
+                `;
+            } else if (q.type === "write") {
+                titleEl.innerText = q.title;
+                areaEl.innerHTML = `
+                    <input type="text" id="write-input" placeholder="Nhập chính xác từ V2..." class="w-full p-3 border-2 border-gray-300 rounded-xl text-xs md:text-sm font-bold tracking-wide focus:border-sky-500 outline-none mb-1" onkeyup="if(event.key==='Enter') checkFillOrWriteAnswer('write-input')">
+                    <button onclick="checkFillOrWriteAnswer('write-input')" class="w-full py-2 bg-emerald-400 text-white font-bold rounded-xl text-xs hover:bg-emerald-500 shadow-sm">Xác nhận</button>
+                `;
+            } else if (q.type === "arrange") {
+                titleEl.innerText = q.title;
+                areaEl.innerHTML = `
+                    <div id="arrange-zone" class="w-full p-3 border-2 border-dashed border-sky-300 rounded-xl min-h-[45px] bg-sky-50/50 flex flex-wrap gap-1.5 text-xs font-bold text-sky-800 mb-1"></div>
+                    <div id="words-zone" class="flex flex-wrap gap-1.5 mb-2"></div>
+                    <button onclick="checkArrangeAnswer()" class="w-full py-2 bg-emerald-400 text-white font-bold rounded-xl text-xs hover:bg-emerald-500 shadow-sm">Kiểm tra câu</button>
+                `;
+
+                let wordsZone = document.getElementById('words-zone');
+                q.words.forEach(word => {
+                    let btn = document.createElement('button');
+                    btn.innerText = word;
+                    btn.className = "px-2.5 py-1.5 bg-white border border-gray-300 rounded-lg text-xs font-bold text-gray-700 shadow-sm hover:bg-gray-50 active:scale-95";
+                    btn.onclick = () => {
+                        if (hasAnswered) return;
+                        let zone = document.getElementById('arrange-zone');
+                        if (btn.parentNode === wordsZone) zone.appendChild(btn);
+                        else wordsZone.appendChild(btn);
+                    };
+                    wordsZone.appendChild(btn);
+                });
+            }
+            startTimer();
+        }
+
+        function triggerFeedback(isCorrect, correctAns, isTimeout = false) {
+            clearInterval(timerInterval);
+            hasAnswered = true;
+            let fb = document.getElementById('feedback');
+            fb.classList.remove('hidden', 'bg-green-100', 'text-green-700', 'bg-red-100', 'text-red-700');
+            
+            let currentQuestion = questionsList[currentQuestionIdx];
+
+            if (isCorrect) {
+                if (!isReviewMode) {
+                    score += 10;
+                }
+                fb.innerText = isReviewMode ? "🎉 Xuất sắc! Lần này con đã làm đúng câu sai rồi!" : "🎉 Đúng rồi! Giỏi quá con ơi!";
+                fb.classList.add('bg-green-100', 'text-green-700');
+            } else {
+                fb.innerText = isTimeout ? `⏰ Hết giờ! Đáp án đúng là: "${correctAns}"` : `😢 Chưa chính xác! Đáp án đúng: "${correctAns}"`;
+                fb.classList.add('bg-red-100', 'text-red-700');
+                
+                if (!isReviewMode) {
+                    wrongQuestions.push(currentQuestion.verbData);
+                    initialWrongCount++;
+                } else {
+                    wrongQuestions.push(currentQuestion.verbData);
+                }
+            }
+            
+            fb.classList.remove('hidden');
+            document.getElementById('score-text').innerText = `⭐ Điểm: ${score}`;
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function checkQuizAnswer(selected, btnEl) {
+            if (hasAnswered) return;
+            let q = questionsList[currentQuestionIdx];
+            triggerFeedback(selected === q.answer, q.answer);
+        }
+
+        function checkFillOrWriteAnswer(inputId) {
+            if (hasAnswered) return;
+            let userAns = document.getElementById(inputId).value.trim().toLowerCase();
+            let q = questionsList[currentQuestionIdx];
+            triggerFeedback(userAns === q.answer.toLowerCase(), q.answer);
+        }
+
+        function checkArrangeAnswer() {
+            if (hasAnswered) return;
+            let zone = document.getElementById('arrange-zone');
+            let pickedWords = Array.from(zone.children).map(el => el.innerText.trim().toLowerCase());
+            let userSentence = pickedWords.join(" ");
+            let q = questionsList[currentQuestionIdx];
+            triggerFeedback(userSentence === q.answer, q.answer);
+        }
+
+        function nextQuestion() {
+            currentQuestionIdx++;
+            if (currentQuestionIdx < questionsList.length) {
+                showQuestion();
+            } else {
+                if (!isReviewMode) {
+                    showStageClear();
+                } else {
+                    checkReviewStatus();
+                }
+            }
+        }
+
+        function showStageClear() {
+            clearInterval(timerInterval);
+            document.getElementById('game-screen').classList.add('hidden');
+            
+            let clearScreen = document.getElementById('stage-clear-screen');
+            let titleEl = document.getElementById('stage-clear-title');
+            let descEl = document.getElementById('stage-clear-desc');
+            let btnEl = document.getElementById('stage-clear-btn');
+            
+            clearScreen.classList.remove('hidden');
+
+            if (currentStage < 5) {
+                titleEl.innerText = `Chặng ${currentStage} Hoàn Thành!`;
+                descEl.innerText = `Chúc mừng các con đã vượt qua 10 từ của chặng này. Hãy sẵn sàng bước vào chặng tiếp theo nhé!`;
+                btnEl.innerText = `Tiến Vào Chặng ${currentStage + 1} 🚀`;
+            } else {
+                if (wrongQuestions.length > 0) {
+                    titleEl.innerText = `👍 Đã Đi Hết 50 Câu Lượt Đầu!`;
+                    titleEl.className = "text-xl font-bold text-purple-600";
+                    descEl.innerHTML = `Các con đã đi qua toàn bộ 50 từ. Lượt đầu tiên các con làm chưa đúng <strong>${initialWrongCount}</strong> câu.<br><br>👉 Hãy cùng vào <strong>VÒNG PHỤC THÙ</strong> để làm lại và sửa đúng toàn bộ các câu này nhé!`;
+                    btnEl.innerText = `🔥 Bắt Đầu Vòng Phục Thù (Sửa Câu Sai)`;
+                    btnEl.className = "w-full py-3 bg-purple-500 text-white font-bold rounded-2xl shadow-md hover:bg-purple-600 text-sm transition-all";
+                } else {
+                    showFinalResult();
+                }
+            }
+        }
+
+        function startNextStage() {
+            document.getElementById('stage-clear-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            
+            if (currentStage < 5) {
+                currentStage++;
+                loadStage(currentStage);
+            } else {
+                isReviewMode = true;
+                document.getElementById('mode-text').classList.remove('hidden');
+                startReviewRound();
+            }
+        }
+
+        function startReviewRound() {
+            let currentWrongBatch = [...wrongQuestions];
+            wrongQuestions = []; 
+            questionsList = buildQuestionsFromVerbs(currentWrongBatch, 99);
+            currentQuestionIdx = 0;
+            showQuestion();
+        }
+
+        function checkReviewStatus() {
+            if (wrongQuestions.length > 0) {
+                alert(`Con vẫn còn ${wrongQuestions.length} câu chưa sửa đúng. Hãy cố gắng làm lại một lượt nữa để thuộc bài nhé!`);
+                startReviewRound();
+            } else {
+                showFinalResult();
+            }
+        }
+
+        function showFinalResult() {
+            clearInterval(timerInterval);
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('stage-clear-screen').classList.add('hidden');
+            
+            let resScreen = document.getElementById('result-screen');
+            resScreen.classList.remove('hidden');
+            
+            document.getElementById('final-score').innerText = `Điểm Số Lượt Đầu: ${score} / 500 Điểm!`;
+            
+            let wrongCountTextEl = document.getElementById('wrong-count-text');
+            if (initialWrongCount === 0) {
+                wrongCountTextEl.innerText = "🌟 Thật tuyệt vời! Học trò của Cô đã đúng 100% tất cả 50 câu ngay từ lượt đầu!";
+                wrongCountTextEl.className = "text-sm font-bold text-emerald-600";
+            } else {
+                wrongCountTextEl.innerText = `Lượt đầu con chưa thuộc ${initialWrongCount} câu, nhưng con đã hoàn thành sửa sai xuất sắc ở vòng phục thù!`;
+                wrongCountTextEl.className = "text-xs font-semibold text-gray-600";
+            }
+        }
+    </script>
+</body>
+</html>
